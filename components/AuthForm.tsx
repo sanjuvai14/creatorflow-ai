@@ -4,6 +4,19 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
+function safeInternalPath(value: string | null, fallback = "/dashboard"): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\") || /[\u0000-\u001f\u007f]/.test(value)) {
+    return fallback;
+  }
+  try {
+    const resolved = new URL(value, "https://internal.invalid");
+    if (resolved.origin !== "https://internal.invalid") return fallback;
+    return `${resolved.pathname}${resolved.search}${resolved.hash}`;
+  } catch {
+    return fallback;
+  }
+}
+
 export default function AuthForm() {
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
@@ -14,8 +27,7 @@ export default function AuthForm() {
   const [rateLimited, setRateLimited] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const requestedNext = searchParams.get("next") || "/dashboard";
-  const next = requestedNext.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/dashboard";
+  const next = safeInternalPath(searchParams.get("next"));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
