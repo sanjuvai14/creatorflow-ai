@@ -25,6 +25,7 @@ export default function AuthForm() {
     const normalizedEmail = email.trim().toLowerCase();
     try {
       const supabase = createClient();
+      const appUrl = (process.env.NEXT_PUBLIC_APP_URL || window.location.origin).replace(/\/+$/, "");
       const result = mode === "login"
         ? await supabase.auth.signInWithPassword({ email: normalizedEmail, password })
         : await supabase.auth.signUp({
@@ -32,7 +33,7 @@ export default function AuthForm() {
             password,
             options: {
               data: { phone: phone.trim() },
-              emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+              emailRedirectTo: `${appUrl}/auth/callback?next=${encodeURIComponent(next)}`,
             },
           });
 
@@ -73,9 +74,10 @@ export default function AuthForm() {
     setMsg("");
     try {
       const supabase = createClient();
+      const appUrl = (process.env.NEXT_PUBLIC_APP_URL || window.location.origin).replace(/\/+$/, "");
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+        options: { redirectTo: `${appUrl}/auth/callback?next=${encodeURIComponent(next)}` },
       });
       if (error) {
         const text = error.message || "";
